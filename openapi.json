@@ -1,0 +1,2483 @@
+{
+  "openapi": "3.1.0",
+  "servers": [
+    {
+      "url": "https://rapidapi-vendor-trust.nandaleoardana.workers.dev"
+    }
+  ],
+  "info": {
+    "title": "Vendor Trust Intel API",
+    "version": "1.1.0",
+    "description": "Automated AI Vendor Security Review, Privacy Policy & ToS AI-Training Clause Auditor, Breach SLA & Residency Matrix, Subprocessor Graph, 10-Control SIG Lite Redline Generator, and Policy Drift Watchlist Webhooks."
+  },
+  "components": {
+    "schemas": {},
+    "parameters": {}
+  },
+  "paths": {
+    "/v1/audit": {
+      "post": {
+        "summary": "Audit vendor Privacy/ToS AI training clauses, Trust Center & compliance posture",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "bypassCache": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vendor trust audit report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "companyName": {
+                      "type": "string"
+                    },
+                    "trustCenter": {
+                      "type": "object",
+                      "properties": {
+                        "detected": {
+                          "type": "boolean"
+                        },
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "vanta",
+                            "safebase",
+                            "drata",
+                            "conveyor",
+                            "secureframe",
+                            "sprinto",
+                            "whistic",
+                            "onetrust",
+                            "custom",
+                            "none"
+                          ]
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "cnameTarget": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "detected",
+                        "platform"
+                      ]
+                    },
+                    "discoveredUrls": {
+                      "type": "object",
+                      "properties": {
+                        "privacyPolicy": {
+                          "type": "string"
+                        },
+                        "termsOfService": {
+                          "type": "string"
+                        },
+                        "dpa": {
+                          "type": "string"
+                        },
+                        "subprocessors": {
+                          "type": "string"
+                        },
+                        "aiTerms": {
+                          "type": "string"
+                        },
+                        "securityPage": {
+                          "type": "string"
+                        },
+                        "cookiePolicy": {
+                          "type": "string"
+                        },
+                        "trustCenter": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "legalDocsFetched": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "docType": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "sha256": {
+                            "type": "string"
+                          },
+                          "wordCount": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "lastUpdated": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "docType",
+                          "url",
+                          "sha256",
+                          "wordCount"
+                        ]
+                      }
+                    },
+                    "clauses": {
+                      "type": "object",
+                      "properties": {
+                        "aiTrainingPolicy": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "prohibited",
+                                "zdr_available",
+                                "tier_split",
+                                "opt_out",
+                                "permitted",
+                                "unspecified"
+                              ]
+                            },
+                            "riskLevel": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical",
+                                "unknown"
+                              ]
+                            },
+                            "verbatimQuote": {
+                              "type": "string"
+                            },
+                            "sourceUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "riskLevel"
+                          ]
+                        },
+                        "dataSellingOrSharing": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "prohibited",
+                                "opt_out_available",
+                                "permitted",
+                                "unspecified"
+                              ]
+                            },
+                            "riskLevel": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical",
+                                "unknown"
+                              ]
+                            },
+                            "verbatimQuote": {
+                              "type": "string"
+                            },
+                            "sourceUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "riskLevel"
+                          ]
+                        },
+                        "forcedArbitration": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "opt_out_available",
+                                "present",
+                                "unspecified"
+                              ]
+                            },
+                            "riskLevel": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical",
+                                "unknown"
+                              ]
+                            },
+                            "verbatimQuote": {
+                              "type": "string"
+                            },
+                            "sourceUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "riskLevel"
+                          ]
+                        },
+                        "classActionWaiver": {
+                          "type": "object",
+                          "properties": {
+                            "present": {
+                              "type": "boolean"
+                            },
+                            "riskLevel": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical",
+                                "unknown"
+                              ]
+                            },
+                            "verbatimQuote": {
+                              "type": "string"
+                            },
+                            "sourceUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "present",
+                            "riskLevel"
+                          ]
+                        },
+                        "unilateralModification": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "notice_required",
+                                "without_notice",
+                                "unspecified"
+                              ]
+                            },
+                            "riskLevel": {
+                              "type": "string",
+                              "enum": [
+                                "low",
+                                "medium",
+                                "high",
+                                "critical",
+                                "unknown"
+                              ]
+                            },
+                            "verbatimQuote": {
+                              "type": "string"
+                            },
+                            "sourceUrl": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "riskLevel"
+                          ]
+                        },
+                        "deletionWindowDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "crossBorderMechanisms": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "aiTrainingPolicy",
+                        "dataSellingOrSharing",
+                        "forcedArbitration",
+                        "classActionWaiver",
+                        "unilateralModification",
+                        "crossBorderMechanisms"
+                      ]
+                    },
+                    "subprocessors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "ai_llm",
+                              "cloud_infra",
+                              "data_analytics",
+                              "auth_security",
+                              "payments_comms",
+                              "support_crm",
+                              "other"
+                            ]
+                          },
+                          "isAiProvider": {
+                            "type": "boolean"
+                          },
+                          "purpose": {
+                            "type": "string"
+                          },
+                          "location": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "subprocessors_page",
+                              "trust_center_json",
+                              "dpa",
+                              "privacy_policy",
+                              "txt_dns"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "category",
+                          "isAiProvider",
+                          "source"
+                        ]
+                      }
+                    },
+                    "fourthPartyAiProviders": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "frameworks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "gpcSupported": {
+                      "type": "boolean"
+                    },
+                    "securityTxt": {
+                      "type": "boolean"
+                    },
+                    "breachNotification": {
+                      "type": "object",
+                      "properties": {
+                        "hours": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "exclusiveMinimum": true
+                        },
+                        "verbatimQuote": {
+                          "type": "string"
+                        },
+                        "sourceUrl": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "dataResidency": {
+                      "type": "object",
+                      "properties": {
+                        "regions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "byokSupported": {
+                          "type": "boolean"
+                        },
+                        "evidenceQuote": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "regions",
+                        "byokSupported"
+                      ]
+                    },
+                    "securityControls": {
+                      "type": "object",
+                      "properties": {
+                        "ssoSaml": {
+                          "type": "boolean"
+                        },
+                        "mfaSupported": {
+                          "type": "boolean"
+                        },
+                        "encryptionAtRest": {
+                          "type": "boolean"
+                        },
+                        "encryptionInTransit": {
+                          "type": "boolean"
+                        },
+                        "penTestDisclosed": {
+                          "type": "boolean"
+                        },
+                        "bugBountyPlatform": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ssoSaml",
+                        "mfaSupported",
+                        "encryptionAtRest",
+                        "encryptionInTransit",
+                        "penTestDisclosed"
+                      ]
+                    },
+                    "trustScore": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "trustGrade": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A",
+                        "B",
+                        "C",
+                        "D",
+                        "F"
+                      ]
+                    },
+                    "aiSafetyVerdict": {
+                      "type": "string",
+                      "enum": [
+                        "safe_for_enterprise",
+                        "requires_dpa_or_enterprise_tier",
+                        "high_data_leak_risk",
+                        "insufficient_public_disclosures"
+                      ]
+                    },
+                    "redFlags": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "recommendations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "cached": {
+                          "type": "boolean"
+                        },
+                        "fetchedAt": {
+                          "type": "string"
+                        },
+                        "durationMs": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "cached",
+                        "fetchedAt",
+                        "durationMs"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "url",
+                    "trustCenter",
+                    "discoveredUrls",
+                    "legalDocsFetched",
+                    "clauses",
+                    "subprocessors",
+                    "fourthPartyAiProviders",
+                    "frameworks",
+                    "gpcSupported",
+                    "securityTxt",
+                    "trustScore",
+                    "trustGrade",
+                    "aiSafetyVerdict",
+                    "redFlags",
+                    "recommendations",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/audit/batch": {
+      "post": {
+        "summary": "Audit up to 30 SaaS/AI vendors in parallel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 30
+                  },
+                  "concurrency": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6,
+                    "default": 3
+                  },
+                  "bypassCache": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "targets"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Batch vendor audit results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "target": {
+                                "type": "string"
+                              },
+                              "ok": {
+                                "type": "boolean",
+                                "enum": [
+                                  true
+                                ]
+                              },
+                              "data": {
+                                "type": "object",
+                                "properties": {
+                                  "domain": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "companyName": {
+                                    "type": "string"
+                                  },
+                                  "trustCenter": {
+                                    "type": "object",
+                                    "properties": {
+                                      "detected": {
+                                        "type": "boolean"
+                                      },
+                                      "platform": {
+                                        "type": "string",
+                                        "enum": [
+                                          "vanta",
+                                          "safebase",
+                                          "drata",
+                                          "conveyor",
+                                          "secureframe",
+                                          "sprinto",
+                                          "whistic",
+                                          "onetrust",
+                                          "custom",
+                                          "none"
+                                        ]
+                                      },
+                                      "url": {
+                                        "type": "string"
+                                      },
+                                      "cnameTarget": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "detected",
+                                      "platform"
+                                    ]
+                                  },
+                                  "discoveredUrls": {
+                                    "type": "object",
+                                    "properties": {
+                                      "privacyPolicy": {
+                                        "type": "string"
+                                      },
+                                      "termsOfService": {
+                                        "type": "string"
+                                      },
+                                      "dpa": {
+                                        "type": "string"
+                                      },
+                                      "subprocessors": {
+                                        "type": "string"
+                                      },
+                                      "aiTerms": {
+                                        "type": "string"
+                                      },
+                                      "securityPage": {
+                                        "type": "string"
+                                      },
+                                      "cookiePolicy": {
+                                        "type": "string"
+                                      },
+                                      "trustCenter": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "legalDocsFetched": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "docType": {
+                                          "type": "string"
+                                        },
+                                        "url": {
+                                          "type": "string"
+                                        },
+                                        "sha256": {
+                                          "type": "string"
+                                        },
+                                        "wordCount": {
+                                          "type": "integer",
+                                          "minimum": 0
+                                        },
+                                        "lastUpdated": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "docType",
+                                        "url",
+                                        "sha256",
+                                        "wordCount"
+                                      ]
+                                    }
+                                  },
+                                  "clauses": {
+                                    "type": "object",
+                                    "properties": {
+                                      "aiTrainingPolicy": {
+                                        "type": "object",
+                                        "properties": {
+                                          "status": {
+                                            "type": "string",
+                                            "enum": [
+                                              "prohibited",
+                                              "zdr_available",
+                                              "tier_split",
+                                              "opt_out",
+                                              "permitted",
+                                              "unspecified"
+                                            ]
+                                          },
+                                          "riskLevel": {
+                                            "type": "string",
+                                            "enum": [
+                                              "low",
+                                              "medium",
+                                              "high",
+                                              "critical",
+                                              "unknown"
+                                            ]
+                                          },
+                                          "verbatimQuote": {
+                                            "type": "string"
+                                          },
+                                          "sourceUrl": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "status",
+                                          "riskLevel"
+                                        ]
+                                      },
+                                      "dataSellingOrSharing": {
+                                        "type": "object",
+                                        "properties": {
+                                          "status": {
+                                            "type": "string",
+                                            "enum": [
+                                              "prohibited",
+                                              "opt_out_available",
+                                              "permitted",
+                                              "unspecified"
+                                            ]
+                                          },
+                                          "riskLevel": {
+                                            "type": "string",
+                                            "enum": [
+                                              "low",
+                                              "medium",
+                                              "high",
+                                              "critical",
+                                              "unknown"
+                                            ]
+                                          },
+                                          "verbatimQuote": {
+                                            "type": "string"
+                                          },
+                                          "sourceUrl": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "status",
+                                          "riskLevel"
+                                        ]
+                                      },
+                                      "forcedArbitration": {
+                                        "type": "object",
+                                        "properties": {
+                                          "status": {
+                                            "type": "string",
+                                            "enum": [
+                                              "none",
+                                              "opt_out_available",
+                                              "present",
+                                              "unspecified"
+                                            ]
+                                          },
+                                          "riskLevel": {
+                                            "type": "string",
+                                            "enum": [
+                                              "low",
+                                              "medium",
+                                              "high",
+                                              "critical",
+                                              "unknown"
+                                            ]
+                                          },
+                                          "verbatimQuote": {
+                                            "type": "string"
+                                          },
+                                          "sourceUrl": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "status",
+                                          "riskLevel"
+                                        ]
+                                      },
+                                      "classActionWaiver": {
+                                        "type": "object",
+                                        "properties": {
+                                          "present": {
+                                            "type": "boolean"
+                                          },
+                                          "riskLevel": {
+                                            "type": "string",
+                                            "enum": [
+                                              "low",
+                                              "medium",
+                                              "high",
+                                              "critical",
+                                              "unknown"
+                                            ]
+                                          },
+                                          "verbatimQuote": {
+                                            "type": "string"
+                                          },
+                                          "sourceUrl": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "present",
+                                          "riskLevel"
+                                        ]
+                                      },
+                                      "unilateralModification": {
+                                        "type": "object",
+                                        "properties": {
+                                          "status": {
+                                            "type": "string",
+                                            "enum": [
+                                              "notice_required",
+                                              "without_notice",
+                                              "unspecified"
+                                            ]
+                                          },
+                                          "riskLevel": {
+                                            "type": "string",
+                                            "enum": [
+                                              "low",
+                                              "medium",
+                                              "high",
+                                              "critical",
+                                              "unknown"
+                                            ]
+                                          },
+                                          "verbatimQuote": {
+                                            "type": "string"
+                                          },
+                                          "sourceUrl": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "status",
+                                          "riskLevel"
+                                        ]
+                                      },
+                                      "deletionWindowDays": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": true
+                                      },
+                                      "crossBorderMechanisms": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "required": [
+                                      "aiTrainingPolicy",
+                                      "dataSellingOrSharing",
+                                      "forcedArbitration",
+                                      "classActionWaiver",
+                                      "unilateralModification",
+                                      "crossBorderMechanisms"
+                                    ]
+                                  },
+                                  "subprocessors": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "name": {
+                                          "type": "string"
+                                        },
+                                        "category": {
+                                          "type": "string",
+                                          "enum": [
+                                            "ai_llm",
+                                            "cloud_infra",
+                                            "data_analytics",
+                                            "auth_security",
+                                            "payments_comms",
+                                            "support_crm",
+                                            "other"
+                                          ]
+                                        },
+                                        "isAiProvider": {
+                                          "type": "boolean"
+                                        },
+                                        "purpose": {
+                                          "type": "string"
+                                        },
+                                        "location": {
+                                          "type": "string"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "enum": [
+                                            "subprocessors_page",
+                                            "trust_center_json",
+                                            "dpa",
+                                            "privacy_policy",
+                                            "txt_dns"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "name",
+                                        "category",
+                                        "isAiProvider",
+                                        "source"
+                                      ]
+                                    }
+                                  },
+                                  "fourthPartyAiProviders": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "frameworks": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "gpcSupported": {
+                                    "type": "boolean"
+                                  },
+                                  "securityTxt": {
+                                    "type": "boolean"
+                                  },
+                                  "breachNotification": {
+                                    "type": "object",
+                                    "properties": {
+                                      "hours": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "exclusiveMinimum": true
+                                      },
+                                      "verbatimQuote": {
+                                        "type": "string"
+                                      },
+                                      "sourceUrl": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "dataResidency": {
+                                    "type": "object",
+                                    "properties": {
+                                      "regions": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "byokSupported": {
+                                        "type": "boolean"
+                                      },
+                                      "evidenceQuote": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "regions",
+                                      "byokSupported"
+                                    ]
+                                  },
+                                  "securityControls": {
+                                    "type": "object",
+                                    "properties": {
+                                      "ssoSaml": {
+                                        "type": "boolean"
+                                      },
+                                      "mfaSupported": {
+                                        "type": "boolean"
+                                      },
+                                      "encryptionAtRest": {
+                                        "type": "boolean"
+                                      },
+                                      "encryptionInTransit": {
+                                        "type": "boolean"
+                                      },
+                                      "penTestDisclosed": {
+                                        "type": "boolean"
+                                      },
+                                      "bugBountyPlatform": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "ssoSaml",
+                                      "mfaSupported",
+                                      "encryptionAtRest",
+                                      "encryptionInTransit",
+                                      "penTestDisclosed"
+                                    ]
+                                  },
+                                  "trustScore": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100
+                                  },
+                                  "trustGrade": {
+                                    "type": "string",
+                                    "enum": [
+                                      "A+",
+                                      "A",
+                                      "B",
+                                      "C",
+                                      "D",
+                                      "F"
+                                    ]
+                                  },
+                                  "aiSafetyVerdict": {
+                                    "type": "string",
+                                    "enum": [
+                                      "safe_for_enterprise",
+                                      "requires_dpa_or_enterprise_tier",
+                                      "high_data_leak_risk",
+                                      "insufficient_public_disclosures"
+                                    ]
+                                  },
+                                  "redFlags": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "recommendations": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "meta": {
+                                    "type": "object",
+                                    "properties": {
+                                      "cached": {
+                                        "type": "boolean"
+                                      },
+                                      "fetchedAt": {
+                                        "type": "string"
+                                      },
+                                      "durationMs": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "cached",
+                                      "fetchedAt",
+                                      "durationMs"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "domain",
+                                  "url",
+                                  "trustCenter",
+                                  "discoveredUrls",
+                                  "legalDocsFetched",
+                                  "clauses",
+                                  "subprocessors",
+                                  "fourthPartyAiProviders",
+                                  "frameworks",
+                                  "gpcSupported",
+                                  "securityTxt",
+                                  "trustScore",
+                                  "trustGrade",
+                                  "aiSafetyVerdict",
+                                  "redFlags",
+                                  "recommendations",
+                                  "meta"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "target",
+                              "ok",
+                              "data"
+                            ]
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "target": {
+                                "type": "string"
+                              },
+                              "ok": {
+                                "type": "boolean",
+                                "enum": [
+                                  false
+                                ]
+                              },
+                              "error": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "target",
+                              "ok",
+                              "error"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "results"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/subprocessors": {
+      "post": {
+        "summary": "Extract subprocessor list, 4th-party AI model providers, and Trust Center platform",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "bypassCache": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Subprocessor & 4th-party AI map",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "trustCenter": {
+                      "type": "object",
+                      "properties": {
+                        "detected": {
+                          "type": "boolean"
+                        },
+                        "platform": {
+                          "type": "string",
+                          "enum": [
+                            "vanta",
+                            "safebase",
+                            "drata",
+                            "conveyor",
+                            "secureframe",
+                            "sprinto",
+                            "whistic",
+                            "onetrust",
+                            "custom",
+                            "none"
+                          ]
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "cnameTarget": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "detected",
+                        "platform"
+                      ]
+                    },
+                    "subprocessors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": [
+                              "ai_llm",
+                              "cloud_infra",
+                              "data_analytics",
+                              "auth_security",
+                              "payments_comms",
+                              "support_crm",
+                              "other"
+                            ]
+                          },
+                          "isAiProvider": {
+                            "type": "boolean"
+                          },
+                          "purpose": {
+                            "type": "string"
+                          },
+                          "location": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "subprocessors_page",
+                              "trust_center_json",
+                              "dpa",
+                              "privacy_policy",
+                              "txt_dns"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "category",
+                          "isAiProvider",
+                          "source"
+                        ]
+                      }
+                    },
+                    "fourthPartyAiProviders": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "frameworks": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "trustCenter",
+                    "subprocessors",
+                    "fourthPartyAiProviders",
+                    "frameworks"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/diff": {
+      "post": {
+        "summary": "Detect cryptographic SHA-256 policy drift and subprocessor additions/removals",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "bypassCache": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Policy & subprocessor drift delta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "hasPrevious": {
+                      "type": "boolean"
+                    },
+                    "previousFetchedAt": {
+                      "type": "string"
+                    },
+                    "trustScoreDelta": {
+                      "type": "integer"
+                    },
+                    "driftDetected": {
+                      "type": "boolean"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "current": {
+                      "type": "object",
+                      "properties": {
+                        "domain": {
+                          "type": "string"
+                        },
+                        "fetchedAt": {
+                          "type": "string"
+                        },
+                        "trustScore": {
+                          "type": "integer"
+                        },
+                        "trustGrade": {
+                          "type": "string",
+                          "enum": [
+                            "A+",
+                            "A",
+                            "B",
+                            "C",
+                            "D",
+                            "F"
+                          ]
+                        },
+                        "aiSafetyVerdict": {
+                          "type": "string",
+                          "enum": [
+                            "safe_for_enterprise",
+                            "requires_dpa_or_enterprise_tier",
+                            "high_data_leak_risk",
+                            "insufficient_public_disclosures"
+                          ]
+                        },
+                        "aiTrainingStatus": {
+                          "type": "string",
+                          "enum": [
+                            "prohibited",
+                            "zdr_available",
+                            "tier_split",
+                            "opt_out",
+                            "permitted",
+                            "unspecified"
+                          ]
+                        },
+                        "docHashes": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        "subprocessors": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "fourthPartyAiProviders": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "frameworks": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lastUpdated": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "domain",
+                        "fetchedAt",
+                        "trustScore",
+                        "trustGrade",
+                        "aiSafetyVerdict",
+                        "aiTrainingStatus",
+                        "docHashes",
+                        "subprocessors",
+                        "fourthPartyAiProviders",
+                        "frameworks"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "hasPrevious",
+                    "trustScoreDelta",
+                    "driftDetected",
+                    "changes",
+                    "current"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/redline": {
+      "post": {
+        "summary": "Generate Legal Redline Checklist and Pre-Filled TPRM Questionnaire",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "bypassCache": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Legal Redline & TPRM Pack",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": {
+                      "type": "string"
+                    },
+                    "aiSafetyVerdict": {
+                      "type": "string",
+                      "enum": [
+                        "safe_for_enterprise",
+                        "requires_dpa_or_enterprise_tier",
+                        "high_data_leak_risk",
+                        "insufficient_public_disclosures"
+                      ]
+                    },
+                    "trustGrade": {
+                      "type": "string",
+                      "enum": [
+                        "A+",
+                        "A",
+                        "B",
+                        "C",
+                        "D",
+                        "F"
+                      ]
+                    },
+                    "redlineClauses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "topic": {
+                            "type": "string"
+                          },
+                          "severity": {
+                            "type": "string",
+                            "enum": [
+                              "high",
+                              "medium",
+                              "low"
+                            ]
+                          },
+                          "finding": {
+                            "type": "string"
+                          },
+                          "suggestedRedline": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "topic",
+                          "severity",
+                          "finding",
+                          "suggestedRedline"
+                        ]
+                      }
+                    },
+                    "tprmQuestionnaire": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "question": {
+                            "type": "string"
+                          },
+                          "autoAnswer": {
+                            "type": "string"
+                          },
+                          "evidenceQuote": {
+                            "type": "string"
+                          },
+                          "verificationNeeded": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "question",
+                          "autoAnswer",
+                          "verificationNeeded"
+                        ]
+                      }
+                    },
+                    "executiveMemoMarkdown": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "domain",
+                    "aiSafetyVerdict",
+                    "trustGrade",
+                    "redlineClauses",
+                    "tprmQuestionnaire",
+                    "executiveMemoMarkdown"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/compare": {
+      "post": {
+        "summary": "Compare a vendor head-to-head against 1-4 alternatives",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "competitors": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "minItems": 1,
+                    "maxItems": 4
+                  },
+                  "bypassCache": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "target",
+                  "competitors"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vendor comparison matrix",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": "string"
+                    },
+                    "targetRank": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "rankings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "domain": {
+                            "type": "string"
+                          },
+                          "companyName": {
+                            "type": "string"
+                          },
+                          "trustScore": {
+                            "type": "integer"
+                          },
+                          "trustGrade": {
+                            "type": "string",
+                            "enum": [
+                              "A+",
+                              "A",
+                              "B",
+                              "C",
+                              "D",
+                              "F"
+                            ]
+                          },
+                          "aiSafetyVerdict": {
+                            "type": "string",
+                            "enum": [
+                              "safe_for_enterprise",
+                              "requires_dpa_or_enterprise_tier",
+                              "high_data_leak_risk",
+                              "insufficient_public_disclosures"
+                            ]
+                          },
+                          "aiTrainingStatus": {
+                            "type": "string",
+                            "enum": [
+                              "prohibited",
+                              "zdr_available",
+                              "tier_split",
+                              "opt_out",
+                              "permitted",
+                              "unspecified"
+                            ]
+                          },
+                          "trustCenterPlatform": {
+                            "type": "string",
+                            "enum": [
+                              "vanta",
+                              "safebase",
+                              "drata",
+                              "conveyor",
+                              "secureframe",
+                              "sprinto",
+                              "whistic",
+                              "onetrust",
+                              "custom",
+                              "none"
+                            ]
+                          },
+                          "frameworks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "fourthPartyAiProviders": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "subprocessorCount": {
+                            "type": "integer"
+                          },
+                          "redFlags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "domain",
+                          "trustScore",
+                          "trustGrade",
+                          "aiSafetyVerdict",
+                          "aiTrainingStatus",
+                          "trustCenterPlatform",
+                          "frameworks",
+                          "fourthPartyAiProviders",
+                          "subprocessorCount",
+                          "redFlags"
+                        ]
+                      }
+                    },
+                    "recommendedVendor": {
+                      "type": "string"
+                    },
+                    "frameworkDiff": {
+                      "type": "object",
+                      "properties": {
+                        "shared": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "targetMissingFromLeader": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "shared",
+                        "targetMissingFromLeader"
+                      ]
+                    },
+                    "executiveSummary": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "target",
+                    "targetRank",
+                    "rankings",
+                    "recommendedVendor",
+                    "frameworkDiff",
+                    "executiveSummary"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/watchlist": {
+      "post": {
+        "summary": "Register a webhook alert for vendor policy or subprocessor drift",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "webhookUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "target",
+                  "webhookUrl"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Watchlist alert registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "domain": {
+                      "type": "string"
+                    },
+                    "webhookHost": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "domain",
+                    "webhookHost",
+                    "createdAt",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or blocked target",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Auth misconfigured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

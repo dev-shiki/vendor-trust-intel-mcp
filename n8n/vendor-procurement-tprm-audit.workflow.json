@@ -1,0 +1,62 @@
+{
+  "name": "Automated SaaS Vendor Security & AI-Training TPRM Review",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vendor-trust-intel.p.rapidapi.com/v1/audit",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY" },
+            { "name": "X-RapidAPI-Host", "value": "vendor-trust-intel.p.rapidapi.com" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"target\": \"cursor.com\" }"
+      },
+      "id": "audit-vendor",
+      "name": "Audit Vendor Privacy & AI Terms",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.aiSafetyVerdict }}",
+              "operation": "notEqual",
+              "value2": "safe_for_enterprise"
+            }
+          ]
+        }
+      },
+      "id": "risk-gate",
+      "name": "Flag Non-Enterprise AI Terms",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Audit Vendor Privacy & AI Terms", "type": "main", "index": 0 }]]
+    },
+    "Audit Vendor Privacy & AI Terms": {
+      "main": [[{ "node": "Flag Non-Enterprise AI Terms", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {}
+}
