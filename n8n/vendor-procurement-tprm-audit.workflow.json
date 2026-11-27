@@ -1,13 +1,113 @@
 {
-  "name": "Automated SaaS Vendor Security & AI-Training TPRM Review",
+  "name": "Autonomous SaaS Vendor TPRM, AI-Training Clause Audit & Legal Redline Pipeline (Vendor Trust Intel)",
   "nodes": [
     {
-      "parameters": {},
-      "id": "manual-trigger",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "## 🛡️ Autonomous SaaS Vendor TPRM & AI-Safety Pipeline\n\nAutomates third-party risk management (**TPRM**) whenever an employee requests a new SaaS or AI tool:\n1. Accepts requests via an **n8n Procurement Intake Form** (Vendor Domain, Requester Email, Data Classification, Annual Spend).\n2. Runs a live **Vendor Trust Intel `/v1/audit`** (Privacy Policy, Terms, DPA, Subprocessors, SOC 2 / ISO 27001, AI-Training clauses) and chains **`/v1/redline`** to generate lawyer-ready fallback clauses.\n3. Applies a **Risk-Weighted Procurement Gate** (`AUTO_APPROVE`, `LEGAL_REVIEW`, or `BLOCK_HIGH_RISK`).\n4. Enrolls monitored vendors into **Continuous Policy Drift Watchlist (`/v1/watchlist`)**, alerts `#security-legal` on Slack, emails the requester, and logs an immutable compliance trail in Google Sheets.\n\n### Setup\n1. Subscribe to **Vendor Trust Intel** on RapidAPI and set `RAPIDAPI_KEY` in n8n Environment Variables.\n2. Connect **Slack**, **Gmail**, and **Google Sheets** (`TPRM_Compliance_Ledger` tab).",
+        "height": 340,
+        "width": 560,
+        "color": 4
+      },
+      "id": "sticky-setup",
+      "name": "Sticky Note — Setup",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [220, 300]
+      "position": [80, -160]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Procurement Intake & Target Normalization\nCaptures vendor domain, requester email, data sensitivity (`Public`, `Internal`, `PII / Customer Data`, `Confidential / Source Code`), and spend tier.",
+        "height": 150,
+        "width": 520,
+        "color": 5
+      },
+      "id": "sticky-intake",
+      "name": "Sticky Note — Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [80, 220]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Deep Legal Policy Audit + Automated Redline Clauses\nChains **`/v1/audit`** → **`/v1/redline`** (3x retry) and scores procurement risk against your organization's data classification rules.",
+        "height": 150,
+        "width": 740,
+        "color": 6
+      },
+      "id": "sticky-audit",
+      "name": "Sticky Note — Audit & Redline",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [640, 220]
+    },
+    {
+      "parameters": {
+        "content": "## 3. 3-Way Risk Routing, Drift Watchlist & Audit Ledger\n- **BLOCK_HIGH_RISK:** Slack `#security-legal-block` + Requester rejection email with redline clauses\n- **LEGAL_REVIEW:** Slack `#legal-review` + enroll in `/v1/watchlist` for silent ToS drift alerts\n- **AUTO_APPROVE:** Instant approval email + compliance ledger entry",
+        "height": 170,
+        "width": 740,
+        "color": 7
+      },
+      "id": "sticky-route",
+      "name": "Sticky Note — Routing & Ledger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1420, 200]
+    },
+    {
+      "parameters": {
+        "formTitle": "SaaS & AI Vendor Procurement Security Request",
+        "formDescription": "Submit a vendor domain for automated Privacy, AI-Training Clause, SOC 2, and Legal Redline TPRM review.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Vendor Domain",
+              "placeholder": "cursor.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Requester Email",
+              "fieldType": "email",
+              "placeholder": "eng-lead@company.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Data Classification",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  { "option": "Public" },
+                  { "option": "Internal" },
+                  { "option": "PII / Customer Data" },
+                  { "option": "Confidential / Source Code" }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Estimated Annual Spend (USD)",
+              "fieldType": "number",
+              "placeholder": "15000"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "form-tprm-intake",
+      "name": "Procurement Intake Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [100, 480],
+      "webhookId": "vendor-trust-tprm-intake"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map((item) => {\n  const d = item.json;\n  const rawDomain = String(d['Vendor Domain'] || d.target || 'cursor.com').trim().toLowerCase();\n  const targetDomain = rawDomain.replace(/^https?:\\/\\//, '').replace(/^www\\./, '').split('/')[0].trim();\n  const requesterEmail = String(d['Requester Email'] || 'requester@company.com').trim();\n  const dataClass = String(d['Data Classification'] || 'Internal').trim();\n  const annualSpend = Number(d['Estimated Annual Spend (USD)'] || 0);\n  const isSensitiveData = dataClass.includes('PII') || dataClass.includes('Confidential');\n\n  return {\n    json: {\n      requestId: `TPRM-${Date.now()}`,\n      requestedAt: new Date().toISOString(),\n      targetDomain,\n      requesterEmail,\n      dataClass,\n      annualSpend,\n      isSensitiveData\n    }\n  };\n});"
+      },
+      "id": "code-normalize-vendor",
+      "name": "Normalize Procurement Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [360, 480]
     },
     {
       "parameters": {
@@ -16,47 +116,295 @@
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
-            { "name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY" },
-            { "name": "X-RapidAPI-Host", "value": "vendor-trust-intel.p.rapidapi.com" }
+            {
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "vendor-trust-intel.p.rapidapi.com"
+            }
           ]
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={ \"target\": \"cursor.com\" }"
+        "jsonBody": "={{ JSON.stringify({ target: $json.targetDomain }) }}",
+        "options": {
+          "timeout": 20000
+        }
       },
-      "id": "audit-vendor",
-      "name": "Audit Vendor Privacy & AI Terms",
+      "id": "http-vti-audit",
+      "name": "Audit Vendor Policies (Vendor Trust Intel)",
       "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4,
-      "position": [460, 300]
+      "typeVersion": 4.2,
+      "position": [640, 480],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500
     },
     {
       "parameters": {
-        "conditions": {
-          "string": [
+        "method": "POST",
+        "url": "https://vendor-trust-intel.p.rapidapi.com/v1/redline",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
             {
-              "value1": "={{ $json.aiSafetyVerdict }}",
-              "operation": "notEqual",
-              "value2": "safe_for_enterprise"
+              "name": "x-rapidapi-key",
+              "value": "={{ $env.RAPIDAPI_KEY }}"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "vendor-trust-intel.p.rapidapi.com"
             }
           ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ target: $('Normalize Procurement Request').first().json.targetDomain }) }}",
+        "options": {
+          "timeout": 20000
         }
       },
-      "id": "risk-gate",
-      "name": "Flag Non-Enterprise AI Terms",
-      "type": "n8n-nodes-base.if",
+      "id": "http-vti-redline",
+      "name": "Generate Legal Redline Clauses",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 480],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Normalize Procurement Request').first().json;\nconst audit = $('Audit Vendor Policies (Vendor Trust Intel)').first().json;\nconst redline = item?.json || items[0]?.json || {};\n\nconst trustScore = Number(audit.trustScore ?? audit.score ?? 0);\nconst aiVerdict = String(audit.aiSafetyVerdict || 'unknown');\nconst trainsAi = Boolean(audit.clauses?.aiTraining?.trainsOnCustomerData ?? false);\nconst hasSoc2 = Boolean(audit.compliance?.soc2 ?? false);\nconst hasDpa = Boolean(audit.discovery?.dpaUrl || audit.clauses?.dpaAvailable);\nconst redlineList = Array.isArray(redline.redlines) ? redline.redlines : [];\nconst redlineSummary = redlineList.length > 0\n  ? redlineList.slice(0, 3).map((r, idx) => `${idx + 1}. [${r.severity || 'HIGH'}] ${r.clause || r.topic}: ${r.suggestedFallback || r.recommendation || ''}`).join('\\n')\n  : 'No critical redline clauses required.';\n\nlet decision = 'AUTO_APPROVE';\nconst reasons = [];\n\nif (trainsAi && req.isSensitiveData) {\n  decision = 'BLOCK_HIGH_RISK';\n  reasons.push('Vendor trains AI models on customer data while request involves PII/Confidential data.');\n}\nif (trustScore < 50) {\n  decision = 'BLOCK_HIGH_RISK';\n  reasons.push(`Trust Score critically low (${trustScore}/100).`);\n}\nif (decision !== 'BLOCK_HIGH_RISK') {\n  if (aiVerdict !== 'safe_for_enterprise' || trustScore < 75 || (req.isSensitiveData && (!hasSoc2 || !hasDpa)) || req.annualSpend >= 25000) {\n    decision = 'LEGAL_REVIEW';\n    if (aiVerdict !== 'safe_for_enterprise') reasons.push(`AI Safety Verdict: ${aiVerdict}`);\n    if (trustScore < 75) reasons.push(`Trust Score below fast-track threshold (${trustScore}/100)`);\n    if (req.isSensitiveData && !hasSoc2) reasons.push('Missing verified SOC 2 attestation for sensitive data');\n    if (req.annualSpend >= 25000) reasons.push(`Annual spend $${req.annualSpend} requires Legal sign-off`);\n  }\n}\n\nreturn [{\n  json: {\n    ...req,\n    trustScore,\n    aiSafetyVerdict: aiVerdict,\n    trainsAiOnCustomerData: trainsAi,\n    hasSoc2,\n    hasDpa,\n    decision,\n    decisionReasons: reasons.join(' | ') || 'Passed enterprise safety thresholds',\n    redlineCount: redlineList.length,\n    redlineSummary,\n    auditReportUrl: `https://rapidapi-vendor-trust.nandaleoardana.workers.dev/audit/${req.targetDomain}`\n  }\n}];"
+      },
+      "id": "code-risk-gate",
+      "name": "Evaluate Procurement Risk Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1160, 480]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "BLOCK_HIGH_RISK",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BLOCK_HIGH_RISK"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "LEGAL_REVIEW",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "LEGAL_REVIEW"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "AUTO_APPROVE",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "AUTO_APPROVE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "switch-decision",
+      "name": "Route by Risk Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1440, 480]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "C0000000000", "mode": "id" },
+        "text": "={{ `🚨 *TPRM BLOCKED — HIGH RISK VENDOR*\\n*Vendor:* ${$json.targetDomain} | *Trust Score:* ${$json.trustScore}/100 | *AI Verdict:* ${$json.aiSafetyVerdict}\\n*Requester:* ${$json.requesterEmail} (${$json.dataClass}, $${$json.annualSpend}/yr)\\n*Reasons:* ${$json.decisionReasons}\\n\\n*Suggested Legal Redlines:*\\n${$json.redlineSummary}\\n*Full Report:* ${$json.auditReportUrl}` }}",
+        "otherOptions": {}
+      },
+      "id": "slack-block",
+      "name": "Slack — Escalate Blocked Vendor",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1740, 320]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.requesterEmail }}",
+        "subject": "={{ `[TPRM BLOCKED] Security Review Required for ${$json.targetDomain}` }}",
+        "emailType": "text",
+        "message": "={{ `Hi,\\n\\nYour SaaS procurement request (${$json.requestId}) for ${$json.targetDomain} was automatically blocked by our TPRM AI-Safety Gate.\\n\\nTrust Score: ${$json.trustScore}/100\\nAI Safety Verdict: ${$json.aiSafetyVerdict}\\nReasons: ${$json.decisionReasons}\\n\\nRequired Legal Redline Clauses before reconsideration:\\n${$json.redlineSummary}\\n\\nFull Audit Report: ${$json.auditReportUrl}` }}",
+        "options": {}
+      },
+      "id": "gmail-block-requester",
+      "name": "Gmail — Notify Requester (Blocked)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [2000, 320]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "C0000000000", "mode": "id" },
+        "text": "={{ `⚖️ *TPRM LEGAL REVIEW REQUESTED*\\n*Vendor:* ${$json.targetDomain} | *Trust Score:* ${$json.trustScore}/100 | *AI Verdict:* ${$json.aiSafetyVerdict}\\n*Requester:* ${$json.requesterEmail} (${$json.dataClass}, $${$json.annualSpend}/yr)\\n*Triggers:* ${$json.decisionReasons}\\n\\n*Auto-Drafted Redlines (${$json.redlineCount}):*\\n${$json.redlineSummary}` }}",
+        "otherOptions": {}
+      },
+      "id": "slack-legal-review",
+      "name": "Slack — Request Legal Sign-Off",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1740, 500]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vendor-trust-intel.p.rapidapi.com/v1/watchlist",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-rapidapi-key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "x-rapidapi-host", "value": "vendor-trust-intel.p.rapidapi.com" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ target: $json.targetDomain, webhookUrl: $env.DRIFT_ALERT_WEBHOOK_URL || 'https://example.com/tprm-drift-webhook' }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-vti-watchlist",
+      "name": "Enroll in Policy Drift Watchlist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2000, 500],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.requesterEmail }}",
+        "subject": "={{ `[TPRM APPROVED] Fast-Track Clearance for ${$json.targetDomain}` }}",
+        "emailType": "text",
+        "message": "={{ `Hi,\\n\\nYour vendor request (${$json.requestId}) for ${$json.targetDomain} passed automated TPRM verification.\\n\\nTrust Score: ${$json.trustScore}/100\\nAI Safety Verdict: ${$json.aiSafetyVerdict}\\nSOC 2: ${$json.hasSoc2 ? 'Detected' : 'Not Detected'}\\nAudit Report: ${$json.auditReportUrl}` }}",
+        "options": {}
+      },
+      "id": "gmail-approve",
+      "name": "Gmail — Send Fast-Track Approval",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1740, 680]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": { "__rl": true, "value": "YOUR_GOOGLE_SHEET_ID", "mode": "id" },
+        "sheetName": { "__rl": true, "value": "TPRM_Compliance_Ledger", "mode": "name" },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      },
+      "id": "sheets-tprm-ledger",
+      "name": "Google Sheets — Log Compliance Ledger",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1740, 860]
+    },
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "On TPRM Error",
+      "type": "n8n-nodes-base.errorTrigger",
       "typeVersion": 1,
-      "position": [700, 300]
+      "position": [100, 860]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": { "__rl": true, "value": "C0000000000", "mode": "id" },
+        "text": "={{ `⚠️ *Vendor Trust TPRM Pipeline Failed*\\nError: ${$json.execution?.error?.message || 'Unknown error'}` }}",
+        "otherOptions": {}
+      },
+      "id": "slack-error",
+      "name": "Slack — Alert TPRM Error",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [360, 860]
     }
   ],
   "connections": {
-    "Manual Trigger": {
-      "main": [[{ "node": "Audit Vendor Privacy & AI Terms", "type": "main", "index": 0 }]]
+    "Procurement Intake Form": {
+      "main": [[{ "node": "Normalize Procurement Request", "type": "main", "index": 0 }]]
     },
-    "Audit Vendor Privacy & AI Terms": {
-      "main": [[{ "node": "Flag Non-Enterprise AI Terms", "type": "main", "index": 0 }]]
+    "Normalize Procurement Request": {
+      "main": [[{ "node": "Audit Vendor Policies (Vendor Trust Intel)", "type": "main", "index": 0 }]]
+    },
+    "Audit Vendor Policies (Vendor Trust Intel)": {
+      "main": [[{ "node": "Generate Legal Redline Clauses", "type": "main", "index": 0 }]]
+    },
+    "Generate Legal Redline Clauses": {
+      "main": [[{ "node": "Evaluate Procurement Risk Gate", "type": "main", "index": 0 }]]
+    },
+    "Evaluate Procurement Risk Gate": {
+      "main": [[{ "node": "Route by Risk Decision", "type": "main", "index": 0 }]]
+    },
+    "Route by Risk Decision": {
+      "main": [
+        [
+          { "node": "Slack — Escalate Blocked Vendor", "type": "main", "index": 0 },
+          { "node": "Google Sheets — Log Compliance Ledger", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Slack — Request Legal Sign-Off", "type": "main", "index": 0 },
+          { "node": "Google Sheets — Log Compliance Ledger", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Gmail — Send Fast-Track Approval", "type": "main", "index": 0 },
+          { "node": "Google Sheets — Log Compliance Ledger", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Slack — Escalate Blocked Vendor": {
+      "main": [[{ "node": "Gmail — Notify Requester (Blocked)", "type": "main", "index": 0 }]]
+    },
+    "Slack — Request Legal Sign-Off": {
+      "main": [[{ "node": "Enroll in Policy Drift Watchlist", "type": "main", "index": 0 }]]
+    },
+    "On TPRM Error": {
+      "main": [[{ "node": "Slack — Alert TPRM Error", "type": "main", "index": 0 }]]
     }
   },
-  "active": false,
-  "settings": {}
+  "settings": {
+    "executionOrder": "v1"
+  }
 }
