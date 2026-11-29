@@ -2,19 +2,19 @@
 
 [![RapidAPI](https://img.shields.io/badge/RapidAPI-Vendor%20Trust%20Intel-0055FF?style=flat-square)](https://rapidapi.com/shikiv-ZkrHCuwAa/api/vendor-trust-intel)
 [![Apify](https://img.shields.io/badge/Apify-Actor-97D700?style=flat-square)](https://apify.com/shikitoka/vendor-trust-auditor)
-[![MCP](https://img.shields.io/badge/MCP-x402%20Streamable%20HTTP-7C3AED?style=flat-square)](https://mcp-vendor-trust.nandaleoardana.workers.dev/mcp)
-[![Live Auditor](https://img.shields.io/badge/Live%20Demo-Web%20Auditor-10B981?style=flat-square)](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/)
+[![MCP](https://img.shields.io/badge/MCP-x402%20Streamable%20HTTP-7C3AED?style=flat-square)](https://mcp-trust.novrana.com/mcp)
+[![Live Auditor](https://img.shields.io/badge/Live%20Demo-Web%20Auditor-10B981?style=flat-square)](https://trust.novrana.com/)
 
 Automated **B2B SaaS & AI Vendor Security Review (TPRM)** engine — powered by a private zero-LLM, zero-Chromium edge engine. Inspects Privacy Policies, Terms of Service, DPAs, Subprocessor Registers, and Trust Centers with **verbatim legal quotes and canonical source URLs**.
 
-> **Try it live**: [Interactive Vendor Trust Auditor](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/?domain=cursor.com) · [Vendor Leaderboard](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/leaderboard)  
+> **Try it live**: [Interactive Vendor Trust Auditor](https://trust.novrana.com/?domain=cursor.com) · [Vendor Leaderboard](https://trust.novrana.com/leaderboard)  
 > **Embeddable Trust & AI-Privacy Badges**:  
-> [![Vendor Trust](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/badge/cursor.com.svg)](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/audit/cursor.com)
-> [![AI Privacy](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/badge/cursor.com.svg?metric=ai-privacy)](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/audit/cursor.com)
+> [![Vendor Trust](https://trust.novrana.com/badge/cursor.com.svg)](https://trust.novrana.com/audit/cursor.com)
+> [![AI Privacy](https://trust.novrana.com/badge/cursor.com.svg?metric=ai-privacy)](https://trust.novrana.com/audit/cursor.com)
 
 ```markdown
-![Vendor Trust](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/badge/YOURDOMAIN.com.svg)
-![AI Privacy](https://rapidapi-vendor-trust.nandaleoardana.workers.dev/badge/YOURDOMAIN.com.svg?metric=ai-privacy)
+![Vendor Trust](https://trust.novrana.com/badge/YOURDOMAIN.com.svg)
+![AI Privacy](https://trust.novrana.com/badge/YOURDOMAIN.com.svg?metric=ai-privacy)
 ```
 
 ---
@@ -65,14 +65,14 @@ Connect Claude Desktop, Cursor, Windsurf, or autonomous procurement agents via S
 {
   "mcpServers": {
     "vendor-trust-intel": {
-      "url": "https://mcp-vendor-trust.nandaleoardana.workers.dev/mcp"
+      "url": "https://mcp-trust.novrana.com/mcp"
     }
   }
 }
 ```
 
 Config file: [`mcp_config.json`](./mcp_config.json)  
-Discovery manifests: [`/.well-known/agent.json`](https://mcp-vendor-trust.nandaleoardana.workers.dev/.well-known/agent.json) · [`/.well-known/mcp/server-card.json`](https://mcp-vendor-trust.nandaleoardana.workers.dev/.well-known/mcp/server-card.json)
+Discovery manifests: [`/.well-known/agent.json`](https://mcp-trust.novrana.com/.well-known/agent.json) · [`/.well-known/mcp/server-card.json`](https://mcp-trust.novrana.com/.well-known/mcp/server-card.json)
 
 | MCP Tool | x402 Price (Base USDC) | Description |
 | :--- | :---: | :--- |
