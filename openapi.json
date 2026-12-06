@@ -27,11 +27,14 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Vendor domain or URL to audit (e.g. openai.com, cursor.com)"
                   },
                   "bypassCache": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Bypass local TTL cache and fetch fresh legal documents"
                   }
                 },
                 "required": [
@@ -659,20 +662,24 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 2048
                     },
                     "minItems": 1,
-                    "maxItems": 30
+                    "maxItems": 30,
+                    "description": "List of 1-30 vendor domains or URLs to audit in parallel"
                   },
                   "concurrency": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 6,
-                    "default": 3
+                    "default": 3,
+                    "description": "Maximum concurrent vendor audits (1-6, default 3)"
                   },
                   "bypassCache": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Bypass local TTL cache and fetch fresh legal documents"
                   }
                 },
                 "required": [
@@ -1354,11 +1361,14 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Vendor domain or URL to audit (e.g. openai.com, cursor.com)"
                   },
                   "bypassCache": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Bypass local TTL cache and fetch fresh legal documents"
                   }
                 },
                 "required": [
@@ -1589,11 +1599,14 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Vendor domain or URL to audit (e.g. openai.com, cursor.com)"
                   },
                   "bypassCache": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Bypass local TTL cache and fetch fresh legal documents"
                   }
                 },
                 "required": [
@@ -1834,11 +1847,14 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Vendor domain or URL to audit (e.g. openai.com, cursor.com)"
                   },
                   "bypassCache": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Bypass local TTL cache and fetch fresh legal documents"
                   }
                 },
                 "required": [
@@ -2056,20 +2072,25 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Primary vendor domain or URL to benchmark"
                   },
                   "competitors": {
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "minLength": 1
+                      "minLength": 1,
+                      "maxLength": 2048
                     },
                     "minItems": 1,
-                    "maxItems": 4
+                    "maxItems": 4,
+                    "description": "1-4 competing vendor domains or URLs to compare against"
                   },
                   "bypassCache": {
                     "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "description": "Bypass local TTL cache and fetch fresh legal documents"
                   }
                 },
                 "required": [
@@ -2336,11 +2357,15 @@
                 "properties": {
                   "target": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "maxLength": 2048,
+                    "description": "Vendor domain or URL to monitor for policy drift"
                   },
                   "webhookUrl": {
                     "type": "string",
-                    "format": "uri"
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "description": "HTTPS webhook URL to receive policy drift alerts"
                   }
                 },
                 "required": [
