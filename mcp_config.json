@@ -1,6 +1,7 @@
 {
   "mcpServers": {
     "vendor-trust-intel": {
+      "type": "streamable-http",
       "url": "https://mcp-trust.novrana.com/mcp"
     }
   }

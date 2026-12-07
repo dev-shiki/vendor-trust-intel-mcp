@@ -2483,6 +2483,24 @@
               }
             }
           },
+          "429": {
+            "description": "Watchlist quota exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "503": {
             "description": "Auth misconfigured",
             "content": {
